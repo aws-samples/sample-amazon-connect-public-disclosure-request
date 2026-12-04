@@ -143,7 +143,7 @@ public class InfraStack extends Stack {
 
         // Create the Lambda function first to get its name for the log group
         Function pdrFunction = Function.Builder.create(this, "PDRFunction")
-                                               .runtime(Runtime.JAVA_21)
+                                               .runtime(Runtime.JAVA_25)
                                                .architecture(Architecture.X86_64)
                                                .handler("com.amazonaws.lambda.PDRFunction")
                                                .memorySize(1024)
@@ -217,13 +217,6 @@ public class InfraStack extends Stack {
                         NagPackSuppression.builder()
                                           .id("AwsSolutions-IAM5")
                                           .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                          .appliesTo(List.of("Resource::*"))
-                                          .build()));
-
-        NagSuppressions.addResourceSuppressionsByPath(this, "/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/DefaultPolicy/Resource",
-                List.of(NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("Internal CDK construct requires wildcard permissions to configure bucket notifications")
                                           .appliesTo(List.of("Resource::*"))
                                           .build()));
 
