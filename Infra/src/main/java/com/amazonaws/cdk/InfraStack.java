@@ -5,9 +5,10 @@
 
 package com.amazonaws.cdk;
 
-import io.github.cdklabs.cdknag.NagPackSuppression;
-import io.github.cdklabs.cdknag.NagSuppressions;
 import software.amazon.awscdk.*;
+import software.constructs.IConstruct;
+import software.amazon.awscdk.Validations;
+import software.amazon.awscdk.Acknowledgment;
 import software.amazon.awscdk.services.dynamodb.*;
 import software.amazon.awscdk.services.iam.*;
 import software.amazon.awscdk.services.kms.Key;
@@ -208,59 +209,31 @@ public class InfraStack extends Stack {
                          .build();
 
         // CDK NAG Suppression
-        NagSuppressions.addResourceSuppressionsByPath(this, "/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource",
-                List.of(NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM4")
-                                          .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                          .appliesTo(List.of("Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"))
-                                          .build(),
-                        NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                          .appliesTo(List.of("Resource::*"))
-                                          .build()));
+        acknowledge("/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource", "AwsSolutions-IAM4[Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]", "Internal CDK lambda needed to apply bucket notification configurations");
+        acknowledge("/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource", "AwsSolutions-IAM5[Resource::*]", "Internal CDK lambda needed to apply bucket notification configurations");
 
-        NagSuppressions.addResourceSuppressionsByPath(this, "/InfraStack/PDRLambdaRole/DefaultPolicy/Resource",
-                List.of(
-                        NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("S3 operations require object-level access with wildcard")
-                                          .appliesTo(List.of(
-                                                  "Resource::arn:<AWS::Partition>:s3:::" + connectStorageBucket + "/*",
-                                                  "Resource::<SourceBucketDDD2130A.Arn>/*",
-                                                  "Resource::<DestinationBucket4BECDB47.Arn>/*",
-                                                  "Action::s3:GetBucket*",
-                                                  "Action::s3:GetObject*",
-                                                  "Action::s3:List*",
-                                                  "Action::s3:Abort*",
-                                                  "Action::s3:DeleteObject*"
-                                          ))
-                                          .build(),
-                        NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("KMS operations for S3 encryption require these action patterns")
-                                          .appliesTo(List.of(
-                                                  "Action::kms:GenerateDataKey*",
-                                                  "Action::kms:ReEncrypt*"
-                                          ))
-                                          .build(),
-                        NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("KMS operations for Connect storage bucket encryption require wildcard resource access")
-                                          .appliesTo(List.of("Resource::*"))
-                                          .build(),
-                        NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("Connect instance operations require wildcard access to contacts and storage configurations within the specific instance")
-                                          .appliesTo(List.of("Resource::arn:<AWS::Partition>:connect:<AWS::Region>:<AWS::AccountId>:instance/" + instanceId + "/*"))
-                                          .build()
-                ));
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Resource::arn:<AWS::Partition>:s3:::" + connectStorageBucket + "/*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Resource::<SourceBucketDDD2130A.Arn>/*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Resource::<DestinationBucket4BECDB47.Arn>/*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::s3:GetBucket*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::s3:GetObject*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::s3:List*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::s3:Abort*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::s3:DeleteObject*]", "S3 operations require object-level access with wildcard");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::kms:GenerateDataKey*]", "KMS operations for S3 encryption require these action patterns");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Action::kms:ReEncrypt*]", "KMS operations for S3 encryption require these action patterns");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Resource::*]", "KMS operations for Connect storage bucket encryption require wildcard resource access");
+        acknowledge("/InfraStack/PDRLambdaRole/DefaultPolicy/Resource", "AwsSolutions-IAM5[Resource::arn:<AWS::Partition>:connect:<AWS::Region>:<AWS::AccountId>:instance/" + instanceId + "/*]", "Connect instance operations require wildcard access to contacts and storage configurations within the specific instance");
 
-        NagSuppressions.addResourceSuppressionsByPath(this, "/InfraStack/LogsPolicy/Resource",
-                List.of(NagPackSuppression.builder()
-                                          .id("AwsSolutions-IAM5")
-                                          .reason("Lambda logging requires wildcard for log streams within the specific log group")
-                                          .appliesTo(List.of("Resource::<PDRFunctionLogGroup44723FF1.Arn>:*"))
-                                          .build()));
+        acknowledge("/InfraStack/LogsPolicy/Resource", "AwsSolutions-IAM5[Resource::<PDRFunctionLogGroup44723FF1.Arn>:*]", "Lambda logging requires wildcard for log streams within the specific log group");
+    }
+
+    // cdk-nag v3 removed NagSuppressions: acknowledge findings through CDK's Validations API.
+    private void acknowledge(String path, String id, String reason) {
+        IConstruct target = getNode().findAll().stream()
+                .filter(c -> ("/" + c.getNode().getPath()).equals(path))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Suppression path \"" + path + "\" did not match any resource"));
+        Validations.of(target).acknowledge(Acknowledgment.builder().id(id).reason(reason).build());
     }
 }
